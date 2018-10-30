@@ -1,6 +1,6 @@
 Name:		realmd
 Version:	0.16.1
-Release:	9%{?dist}
+Release:	11%{?dist}
 Summary:	Kerberos realm enrollment service
 License:	LGPLv2+
 URL:		http://cgit.freedesktop.org/realmd/realmd/
@@ -24,6 +24,9 @@ Patch25:        0001-Make-DBus-aware-of-systemd.patch
 Patch26:        0001-Add-os-name-and-os-version-command-line-options.patch
 Patch27:        0001-doc-add-computer-name-to-realm-man-page.patch
 Patch28:        0001-Fix-man-page-reference-in-systemd-service-file.patch
+Patch29:        0001-Use-current-idmap-options-for-smb.conf.patch
+Patch30:        0001-Find-NetBIOS-name-in-keytab-while-leaving.patch
+Patch31:        0001-Fix-issues-found-by-Coverity.patch
 
 BuildRequires:  automake
 BuildRequires:  autoconf
@@ -73,6 +76,9 @@ applications that use %{name}.
 %patch26 -p1
 %patch27 -p1
 %patch28 -p1
+%patch29 -p1
+%patch30 -p1
+%patch31 -p1
 
 %build
 aclocal
@@ -118,6 +124,15 @@ make install DESTDIR=%{buildroot}
 %doc ChangeLog
 
 %changelog
+* Tue Aug 21 2018 Sumit Bose <sbose@redhat.com> - 0.16.1-11
+Improve fix for rhbz#1370457 and fix Coverity issues
+- Resolves: rhbz#1370457
+
+* Thu Jun 14 2018 Sumit Bose <sbose@redhat.com> - 0.16.1-10
+Use current Samba options and read NetBIOS name from keytab
+- Resolves: rhbz#1484072
+- Resolves: rhbz#1370457
+
 * Wed Sep 07 2016 Sumit Bose <sbose@redhat.com> - 0.16.1-9
 Rebuild to fix wrong doc path
 - Resolves: rhbz#1360702
