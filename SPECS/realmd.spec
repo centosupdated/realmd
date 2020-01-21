@@ -1,6 +1,6 @@
 Name:		realmd
 Version:	0.16.3
-Release:	16%{?dist}
+Release:	17%{?dist}
 Summary:	Kerberos realm enrollment service
 License:	LGPLv2+
 URL:		http://cgit.freedesktop.org/realmd/realmd/
@@ -21,6 +21,21 @@ Patch11:	0001-Fix-issues-found-by-Coverity.patch
 Patch12:	0001-Change-qualified-names-default-for-IPA.patch
 
 Patch13:	0001-IPA-do-not-call-sssd-enable-logins.patch
+
+# rhbz#1747454 - rebuild fails if DISTRO variable is exported
+Patch14:	0001-configure-do-not-inherit-DISTRO-from-the-environment.patch
+
+# rhbz#1747452 - realmd.conf user-principal RFE and clarification (plus dependencies)
+Patch15:	0001-doc-Add-short-arguments-like-U-arguments-to-realm-ma.patch
+Patch16:	0001-doc-make-sure-cross-reference-ids-are-predictable.patch
+Patch17:	0001-doc-extend-user-principal-section.patch
+
+# rhbz#1747457 - realmd.conf documentation incorrect
+Patch18:	0001-doc-fix-discover-name-only.patch
+Patch19:	0002-doc-add-see-also-to-man-pages.patch
+
+# rhbz#1747456 - Document realmd.conf and how realmd reads the configuration
+Patch20:	0001-doc-extend-description-of-config-handling.patch
 
 BuildRequires:	gcc
 BuildRequires:	automake
@@ -54,20 +69,7 @@ applications that use %{name}.
 %define _hardened_build 1
 
 %prep
-%setup -q
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
-%patch9 -p1
-%patch10 -p1
-%patch11 -p1
-%patch12 -p1
-%patch13 -p1
+%autosetup -p1
 
 %build
 autoreconf -fi
@@ -102,6 +104,16 @@ make install DESTDIR=%{buildroot}
 %doc ChangeLog
 
 %changelog
+* Sun Dec 01 2019 Sumit Bose <sbose@redhat.com> - 0.16.3-17
+- rebuild fails if DISTRO variable is exported
+  Resolves: rhbz#1747454
+- realmd.conf user-principal RFE and clarification
+  Resolves: rhbz#1747452
+- realmd.conf documentation incorrect
+  Resolves: rhbz#1747457
+- Document realmd.conf and how realmd reads the configuration
+  Resolves: rhbz#1747456
+
 * Thu Sep 27 2018 Sumit Bose <sbose@redhat.com> - 0.16.3-16
 - Do not call authselect for IPA domains
   Resolves: rhbz#1633572
