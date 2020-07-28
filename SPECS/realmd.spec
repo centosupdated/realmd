@@ -1,6 +1,6 @@
 Name:		realmd
 Version:	0.16.3
-Release:	17%{?dist}
+Release:	18%{?dist}
 Summary:	Kerberos realm enrollment service
 License:	LGPLv2+
 URL:		http://cgit.freedesktop.org/realmd/realmd/
@@ -36,6 +36,9 @@ Patch19:	0002-doc-add-see-also-to-man-pages.patch
 
 # rhbz#1747456 - Document realmd.conf and how realmd reads the configuration
 Patch20:	0001-doc-extend-description-of-config-handling.patch
+
+# rhbz#1801195
+Patch21:	0001-service-use-kerberos-method-secrets-and-keytab.patch
 
 BuildRequires:	gcc
 BuildRequires:	automake
@@ -104,6 +107,10 @@ make install DESTDIR=%{buildroot}
 %doc ChangeLog
 
 %changelog
+* Fri Feb 21 2020 Sumit Bose <sbose@redhat.com> - 0.16.3-18
+- Fix kerberos method
+  Resolves: rhbz#1801195
+
 * Sun Dec 01 2019 Sumit Bose <sbose@redhat.com> - 0.16.3-17
 - rebuild fails if DISTRO variable is exported
   Resolves: rhbz#1747454
