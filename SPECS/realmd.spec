@@ -1,6 +1,6 @@
 Name:		realmd
 Version:	0.16.3
-Release:	18%{?dist}
+Release:	19%{?dist}
 Summary:	Kerberos realm enrollment service
 License:	LGPLv2+
 URL:		http://cgit.freedesktop.org/realmd/realmd/
@@ -39,6 +39,13 @@ Patch20:	0001-doc-extend-description-of-config-handling.patch
 
 # rhbz#1801195
 Patch21:	0001-service-use-kerberos-method-secrets-and-keytab.patch
+
+# rhbz#1859503 - Realm join fails with error 'Failed to join domain: failed to
+#                lookup DC info ...'
+Patch22:	0001-service-use-net-ads-join-with-k-for-user-join-as-wel.patch
+
+# rhbz#1867912 - realm command to use option like dnshostname=fqdn
+Patch23:	0001-service-use-additional-dns-hostnames-with-net-ads-jo.patch
 
 BuildRequires:	gcc
 BuildRequires:	automake
@@ -107,6 +114,13 @@ make install DESTDIR=%{buildroot}
 %doc ChangeLog
 
 %changelog
+* Thu Aug 13 2020 Sumit Bose <sbose@redhat.com> - 0.16.3-19
+- Realm join fails with error 'Failed to join domain: failed to lookup
+  DC info ...'
+  Resolves: rhbz#1859503
+- realm command to use option like dnshostname=fqdn
+  Resolves: rhbz#1867912
+
 * Fri Feb 21 2020 Sumit Bose <sbose@redhat.com> - 0.16.3-18
 - Fix kerberos method
   Resolves: rhbz#1801195
