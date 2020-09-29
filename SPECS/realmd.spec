@@ -1,6 +1,6 @@
 Name:		realmd
 Version:	0.16.1
-Release:	11%{?dist}
+Release:	12%{?dist}
 Summary:	Kerberos realm enrollment service
 License:	LGPLv2+
 URL:		http://cgit.freedesktop.org/realmd/realmd/
@@ -27,6 +27,24 @@ Patch28:        0001-Fix-man-page-reference-in-systemd-service-file.patch
 Patch29:        0001-Use-current-idmap-options-for-smb.conf.patch
 Patch30:        0001-Find-NetBIOS-name-in-keytab-while-leaving.patch
 Patch31:        0001-Fix-issues-found-by-Coverity.patch
+
+# rhbz#1625001 - realmd.conf documentation incorrect
+Patch32:        0001-doc-fix-discover-name-only.patch
+Patch33:        0002-doc-add-see-also-to-man-pages.patch
+
+# rhbz#1625005 - Document realmd.conf and how realmd reads the configuration
+Patch34:        0001-doc-extend-description-of-config-handling.patch
+
+# rhbz#1638396 - rebuild fails if DISTRO variable is exported
+Patch35:        0001-configure-do-not-inherit-DISTRO-from-the-environment.patch
+
+# rhbz#1714223 - realm join should not enable use_fully_qualified_names by default
+Patch36:        0001-Change-qualified-names-default-for-IPA.patch
+
+# rhbz#1832134 - realmdjoin to AD server with client-software winbind
+#                membership-software samba does not set 'kerberos method =
+#                secrets and keytab'
+Patch37:        0001-service-use-kerberos-method-secrets-and-keytab.patch
 
 BuildRequires:  automake
 BuildRequires:  autoconf
@@ -79,6 +97,12 @@ applications that use %{name}.
 %patch29 -p1
 %patch30 -p1
 %patch31 -p1
+%patch32 -p1
+%patch33 -p1
+%patch34 -p1
+%patch35 -p1
+%patch36 -p1
+%patch37 -p1
 
 %build
 aclocal
@@ -124,6 +148,14 @@ make install DESTDIR=%{buildroot}
 %doc ChangeLog
 
 %changelog
+* Fri May 08 2020 Sumit Bose <sbose@redhat.com> - 0.16.1-12
+Fixes for RHEL-7.9
+- Resolves: rhbz#1625001
+- Resolves: rhbz#1625005
+- Resolves: rhbz#1638396
+- Resolves: rhbz#1714223
+- Resolves: rhbz#1832134
+
 * Tue Aug 21 2018 Sumit Bose <sbose@redhat.com> - 0.16.1-11
 Improve fix for rhbz#1370457 and fix Coverity issues
 - Resolves: rhbz#1370457
