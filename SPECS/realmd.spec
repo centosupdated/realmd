@@ -1,6 +1,6 @@
 Name:		realmd
 Version:	0.16.1
-Release:	12%{?dist}
+Release:	12%{?dist}.1
 Summary:	Kerberos realm enrollment service
 License:	LGPLv2+
 URL:		http://cgit.freedesktop.org/realmd/realmd/
@@ -45,6 +45,9 @@ Patch36:        0001-Change-qualified-names-default-for-IPA.patch
 #                membership-software samba does not set 'kerberos method =
 #                secrets and keytab'
 Patch37:        0001-service-use-kerberos-method-secrets-and-keytab.patch
+
+# rhbz#1849696 - realm command to use option like dnshostname=fqdn
+Patch38:        0001-service-use-additional-dns-hostnames-with-net-ads-jo.patch
 
 BuildRequires:  automake
 BuildRequires:  autoconf
@@ -103,6 +106,7 @@ applications that use %{name}.
 %patch35 -p1
 %patch36 -p1
 %patch37 -p1
+%patch38 -p1
 
 %build
 aclocal
@@ -148,6 +152,10 @@ make install DESTDIR=%{buildroot}
 %doc ChangeLog
 
 %changelog
+* Wed Nov 25 2020 Sumit Bose <sbose@redhat.com> - 0.16.1-12.1
+use 'additional dns hostnames' with net ads join
+- Resolves: rhbz#1849696
+
 * Fri May 08 2020 Sumit Bose <sbose@redhat.com> - 0.16.1-12
 Fixes for RHEL-7.9
 - Resolves: rhbz#1625001
