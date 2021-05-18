@@ -1,6 +1,6 @@
 Name:		realmd
 Version:	0.16.3
-Release:	19%{?dist}
+Release:	22%{?dist}
 Summary:	Kerberos realm enrollment service
 License:	LGPLv2+
 URL:		http://cgit.freedesktop.org/realmd/realmd/
@@ -46,6 +46,23 @@ Patch22:	0001-service-use-net-ads-join-with-k-for-user-join-as-wel.patch
 
 # rhbz#1867912 - realm command to use option like dnshostname=fqdn
 Patch23:	0001-service-use-additional-dns-hostnames-with-net-ads-jo.patch
+
+# rhbz#1791016 - realmd should handle default_realm in krb5.conf
+Patch24:	0001-Kerberos-add-default_domain-and-udp_preference_limit.patch
+
+# rhbz#1826964 - [RFE] Enable LDAPS functionality in realmd join
+Patch25:	0001-tools-Update-the-usage-help-text-of-the-realm-comman.patch
+Patch26:	0001-Use-startTLS-with-FreeIPA.patch
+Patch27:	0001-service-add-REALM_DBUS_OPTION_USE_LDAPS-and-realm_ge.patch
+Patch28:	0002-service-allow-to-use-ldaps-for-rootDSE-lookup.patch
+Patch29:	0003-service-add-ldaps-support-when-using-adcli.patch
+Patch30:	0004-service-do-not-copy-option-values-to-avoid-memory-le.patch
+Patch31:	0005-tools-add-use-ldaps-option-for-discover-join-and-lea.patch
+Patch32:	0006-ldap-generate-proper-ldap-uri-for-IPv6-addresses.patch
+Patch33:	0001-ldap-setup-TLS-when-using-ldaps.patch
+Patch34:	0001-service-make-sure-use_ldaps-is-not-only-set-for-auto.patch
+Patch35:	0002-service-avoid-crash-if-LDAP-connection-fails.patch
+Patch36:	0003-service-make-TLS-check-more-releaxed.patch
 
 BuildRequires:	gcc
 BuildRequires:	automake
@@ -114,6 +131,20 @@ make install DESTDIR=%{buildroot}
 %doc ChangeLog
 
 %changelog
+* Thu Dec 03 2020 Sumit Bose <sbose@redhat.com> - 0.16.3-22
+- Add fixes LDAPS functionality
+  Resolves: rhbz#1826964
+
+* Thu Nov 26 2020 Sumit Bose <sbose@redhat.com> - 0.16.3-21
+- Add missing patch for LDAPS functionality
+  Resolves: rhbz#1826964
+
+* Thu Nov 05 2020 Sumit Bose <sbose@redhat.com> - 0.16.3-20
+- realmd should handle default_realm in krb5.conf
+  Resolves: rhbz#1791016
+- [RFE] Enable LDAPS functionality in realmd join
+  Resolves: rhbz#1826964
+
 * Thu Aug 13 2020 Sumit Bose <sbose@redhat.com> - 0.16.3-19
 - Realm join fails with error 'Failed to join domain: failed to lookup
   DC info ...'
