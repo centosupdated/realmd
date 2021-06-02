@@ -1,6 +1,6 @@
 Name:		realmd
 Version:	0.16.3
-Release:	22%{?dist}
+Release:	23%{?dist}
 Summary:	Kerberos realm enrollment service
 License:	LGPLv2+
 URL:		http://cgit.freedesktop.org/realmd/realmd/
@@ -64,6 +64,9 @@ Patch34:	0001-service-make-sure-use_ldaps-is-not-only-set-for-auto.patch
 Patch35:	0002-service-avoid-crash-if-LDAP-connection-fails.patch
 Patch36:	0003-service-make-TLS-check-more-releaxed.patch
 
+Patch37:	0001-doc-add-computer-name-to-realm-man-page.patch
+Patch38:	0001-build-add-with-vendor-error-message-configure-option.patch
+
 BuildRequires:	gcc
 BuildRequires:	automake
 BuildRequires:	autoconf
@@ -100,7 +103,13 @@ applications that use %{name}.
 
 %build
 autoreconf -fi
-%configure --disable-silent-rules
+%configure --disable-silent-rules \
+%if 0%{?rhel}
+    --with-vendor-error-message='Please check\n    https://red.ht/support_rhel_ad \nto get help for common issues.' \
+%endif
+    %{nil}
+
+
 make %{?_smp_mflags}
 
 %check
@@ -110,6 +119,15 @@ make check
 make install DESTDIR=%{buildroot}
 
 %find_lang realmd
+
+%post
+%systemd_post realmd.service
+
+%preun
+%systemd_preun realmd.service
+
+%postun
+%systemd_postun_with_restart realmd.service
 
 %files -f realmd.lang
 %doc AUTHORS COPYING NEWS README
@@ -131,6 +149,10 @@ make install DESTDIR=%{buildroot}
 %doc ChangeLog
 
 %changelog
+* Tue May 11 2021 Sumit Bose <sbose@redhat.com> - 0.16.3-23
+- Add restart macro and vendor message to spec file
+  Resolves: rhbz#1926046
+
 * Thu Dec 03 2020 Sumit Bose <sbose@redhat.com> - 0.16.3-22
 - Add fixes LDAPS functionality
   Resolves: rhbz#1826964
