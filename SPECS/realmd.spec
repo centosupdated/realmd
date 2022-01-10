@@ -1,6 +1,6 @@
 Name:		realmd
 Version:	0.16.3
-Release:	23%{?dist}
+Release:	24%{?dist}
 Summary:	Kerberos realm enrollment service
 License:	LGPLv2+
 URL:		http://cgit.freedesktop.org/realmd/realmd/
@@ -67,6 +67,13 @@ Patch36:	0003-service-make-TLS-check-more-releaxed.patch
 Patch37:	0001-doc-add-computer-name-to-realm-man-page.patch
 Patch38:	0001-build-add-with-vendor-error-message-configure-option.patch
 
+# rhbz#2024248 - realmd logs are duplicated
+Patch39:	0001-syslog-avoid-duplicate-log-messages.patch
+
+# rhbz#2028528 - realm join needs to updated to use the command line options of
+#                Samba's net command
+Patch40:	0001-samba-use-new-Samba-4.15-command-line-options.patch
+
 BuildRequires:	gcc
 BuildRequires:	automake
 BuildRequires:	autoconf
@@ -79,10 +86,14 @@ BuildRequires:	krb5-devel
 BuildRequires:	systemd-devel
 BuildRequires:	libxslt
 BuildRequires:	xmlto
+BuildRequires:	samba-common-tools
 BuildRequires:	%{_bindir}/python3
 
 Requires:	authselect
 Requires:	polkit
+# This build will use Samba's new command line options so it cannot be used
+# with older versions of Samba.
+Conflicts:	samba-common-tools < 4.15
 
 %description
 realmd is a DBus system service which manages discovery and enrollment in realms
@@ -104,6 +115,7 @@ applications that use %{name}.
 %build
 autoreconf -fi
 %configure --disable-silent-rules \
+    --with-new-samba-cli-options=yes \
 %if 0%{?rhel}
     --with-vendor-error-message='Please check\n    https://red.ht/support_rhel_ad \nto get help for common issues.' \
 %endif
@@ -149,6 +161,11 @@ make install DESTDIR=%{buildroot}
 %doc ChangeLog
 
 %changelog
+* Wed Dec 15 2021 Sumit Bose <sbose@redhat.com> - 0.16.3-24
+- Avoid duplicated log messages and use Samba's new CLI options
+  Resolves: rhbz#2024248
+  Resolves: rhbz#2028528
+
 * Tue May 11 2021 Sumit Bose <sbose@redhat.com> - 0.16.3-23
 - Add restart macro and vendor message to spec file
   Resolves: rhbz#1926046
