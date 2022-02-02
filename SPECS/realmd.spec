@@ -1,6 +1,6 @@
 Name:		realmd
 Version:	0.16.3
-Release:	24%{?dist}
+Release:	25%{?dist}
 Summary:	Kerberos realm enrollment service
 License:	LGPLv2+
 URL:		http://cgit.freedesktop.org/realmd/realmd/
@@ -73,6 +73,9 @@ Patch39:	0001-syslog-avoid-duplicate-log-messages.patch
 # rhbz#2028528 - realm join needs to updated to use the command line options of
 #                Samba's net command
 Patch40:	0001-samba-use-new-Samba-4.15-command-line-options.patch
+
+# rhbz#2037864 - realmd operations hang if a DC is unreachable
+Patch41:	0001-ldap-add-socket-timeout.patch
 
 BuildRequires:	gcc
 BuildRequires:	automake
@@ -161,6 +164,10 @@ make install DESTDIR=%{buildroot}
 %doc ChangeLog
 
 %changelog
+* Mon Jan 10 2022 Sumit Bose <sbose@redhat.com> - 0.16.3-25
+- add LDAP socket timeout
+ Resolves: rhbz#2037864
+
 * Wed Dec 15 2021 Sumit Bose <sbose@redhat.com> - 0.16.3-24
 - Avoid duplicated log messages and use Samba's new CLI options
   Resolves: rhbz#2024248
