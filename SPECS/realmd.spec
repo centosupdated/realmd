@@ -1,6 +1,6 @@
 Name:    realmd
 Version: 0.17.0
-Release: 7%{?dist}
+Release: 9%{?dist}
 Summary: Kerberos realm enrollment service
 License: LGPLv2+
 URL:     https://gitlab.freedesktop.org/realmd/realmd
@@ -13,6 +13,16 @@ Patch4: 0001-doc-add-computer-name-to-realm-man-page.patch
 
 # rhbz#1978255 - regression in realmd/Sanity/realmd-service-sanity
 Patch5: ipa-packages.patch
+
+# rhbz#2038260 - realmd operations hang if a DC is unreachable
+Patch6: 0001-ldap-add-socket-timeout.patch
+
+# rhbz#2038268 - realmd logs are duplicated
+Patch7: 0001-syslog-avoid-duplicate-log-messages.patch
+
+# rhbz#2028530 - realm join needs to updated to use the command line options of
+#                Samba's net command
+Patch8: 0001-samba-use-new-Samba-4.15-command-line-options.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -27,11 +37,15 @@ BuildRequires: krb5-devel
 BuildRequires: systemd-devel
 BuildRequires: libxslt
 BuildRequires: xmlto
+BuildRequires: samba-common-tools
 BuildRequires: python3
 
 Requires: authselect
 Requires: polkit
 Conflicts: realmd-devel-docs < %{version}-%{release}
+# This build will use Samba's new command line options so it cannot be used
+# with older versions of Samba.
+Conflicts:     samba-common-tools < 4.15
 
 %description
 realmd is a DBus system service which manages discovery and enrollment in realms
@@ -54,6 +68,7 @@ applications that use %{name}.
 %build
 autoreconf -fi
 %configure --disable-silent-rules \
+    --with-new-samba-cli-options=yes \
 %if 0%{?rhel}
     --with-vendor-error-message='Please check\n    https://red.ht/support_rhel_ad \nto get help for common issues.' \
 %endif
@@ -98,6 +113,16 @@ make install DESTDIR=%{buildroot}
 %doc ChangeLog
 
 %changelog
+* Tue Jan 11 2022 Sumit Bose <sbose@redhat.com> - 0.17.0-9
+- enforce new Samba command line options
+  Resolves: rhbz#2028530
+
+* Mon Jan 10 2022 Sumit Bose <sbose@redhat.com> - 0.17.0-8
+- LDAP socket timeout, fix duplicated logs and new Samba command line options
+  Resolves: rhbz#2038260
+  Resolves: rhbz#2038268
+  Resolves: rhbz#2028530
+
 * Tue Aug 10 2021 Mohan Boddu <mboddu@redhat.com> - 0.17.0-7
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
