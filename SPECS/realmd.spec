@@ -1,102 +1,38 @@
-Name:		realmd
-Version:	0.16.3
-Release:	25%{?dist}
-Summary:	Kerberos realm enrollment service
-License:	LGPLv2+
-URL:		http://cgit.freedesktop.org/realmd/realmd/
-Source0:	http://www.freedesktop.org/software/realmd/releases/realmd-%{version}.tar.gz
+Name:    realmd
+Version: 0.17.1
+Release: 1%{?dist}
+Summary: Kerberos realm enrollment service
+License: LGPLv2+
+URL:     https://gitlab.freedesktop.org/realmd/realmd
+Source0: https://gitlab.freedesktop.org/realmd/realmd/uploads/204d05bd487908ece2ce2705a01d2b26/realmd-%{version}.tar.gz
 
-Patch1:		0001-LDAP-don-t-close-LDAP-socket-twice.patch
-Patch2:		0001-service-Add-nss-and-pam-sssd.conf-services-after-joi.patch
-Patch3:		0001-Kerberos-fall-back-to-tcp-SRV-lookup.patch
-Patch4:		0001-service-Add-pam-and-nss-services-in-realm_sssd_confi.patch
-Patch5:		0001-switch-to-authselect.patch
-Patch6:		0001-Fix-man-page-reference-in-systemd-service-file.patch
-Patch7:		0001-Use-current-idmap-options-for-smb.conf.patch
-Patch8:		0001-Find-NetBIOS-name-in-keytab-while-leaving.patch
-Patch9:		0001-tests-run-tests-with-python3.patch
-Patch10:	ipa-packages.patch
-Patch11:	0001-Fix-issues-found-by-Coverity.patch
+### Downstream Patches ###
+# In RHEL the RHEL the FreeIPA packages are call only ipa-* while upstream is
+# using freeipa-*, the following patch applies the needed changes.
+Patch0100: ipa-packages.patch
 
-Patch12:	0001-Change-qualified-names-default-for-IPA.patch
+BuildRequires: make
+BuildRequires: gcc
+BuildRequires: automake
+BuildRequires: autoconf
+BuildRequires: intltool pkgconfig
+BuildRequires: gettext-devel
+BuildRequires: glib2-devel >= 2.32.0
+BuildRequires: openldap-devel
+BuildRequires: polkit-devel
+BuildRequires: krb5-devel
+BuildRequires: systemd-devel
+BuildRequires: libxslt
+BuildRequires: xmlto
+BuildRequires: samba-common-tools
+BuildRequires: python3
 
-Patch13:	0001-IPA-do-not-call-sssd-enable-logins.patch
-
-# rhbz#1747454 - rebuild fails if DISTRO variable is exported
-Patch14:	0001-configure-do-not-inherit-DISTRO-from-the-environment.patch
-
-# rhbz#1747452 - realmd.conf user-principal RFE and clarification (plus dependencies)
-Patch15:	0001-doc-Add-short-arguments-like-U-arguments-to-realm-ma.patch
-Patch16:	0001-doc-make-sure-cross-reference-ids-are-predictable.patch
-Patch17:	0001-doc-extend-user-principal-section.patch
-
-# rhbz#1747457 - realmd.conf documentation incorrect
-Patch18:	0001-doc-fix-discover-name-only.patch
-Patch19:	0002-doc-add-see-also-to-man-pages.patch
-
-# rhbz#1747456 - Document realmd.conf and how realmd reads the configuration
-Patch20:	0001-doc-extend-description-of-config-handling.patch
-
-# rhbz#1801195
-Patch21:	0001-service-use-kerberos-method-secrets-and-keytab.patch
-
-# rhbz#1859503 - Realm join fails with error 'Failed to join domain: failed to
-#                lookup DC info ...'
-Patch22:	0001-service-use-net-ads-join-with-k-for-user-join-as-wel.patch
-
-# rhbz#1867912 - realm command to use option like dnshostname=fqdn
-Patch23:	0001-service-use-additional-dns-hostnames-with-net-ads-jo.patch
-
-# rhbz#1791016 - realmd should handle default_realm in krb5.conf
-Patch24:	0001-Kerberos-add-default_domain-and-udp_preference_limit.patch
-
-# rhbz#1826964 - [RFE] Enable LDAPS functionality in realmd join
-Patch25:	0001-tools-Update-the-usage-help-text-of-the-realm-comman.patch
-Patch26:	0001-Use-startTLS-with-FreeIPA.patch
-Patch27:	0001-service-add-REALM_DBUS_OPTION_USE_LDAPS-and-realm_ge.patch
-Patch28:	0002-service-allow-to-use-ldaps-for-rootDSE-lookup.patch
-Patch29:	0003-service-add-ldaps-support-when-using-adcli.patch
-Patch30:	0004-service-do-not-copy-option-values-to-avoid-memory-le.patch
-Patch31:	0005-tools-add-use-ldaps-option-for-discover-join-and-lea.patch
-Patch32:	0006-ldap-generate-proper-ldap-uri-for-IPv6-addresses.patch
-Patch33:	0001-ldap-setup-TLS-when-using-ldaps.patch
-Patch34:	0001-service-make-sure-use_ldaps-is-not-only-set-for-auto.patch
-Patch35:	0002-service-avoid-crash-if-LDAP-connection-fails.patch
-Patch36:	0003-service-make-TLS-check-more-releaxed.patch
-
-Patch37:	0001-doc-add-computer-name-to-realm-man-page.patch
-Patch38:	0001-build-add-with-vendor-error-message-configure-option.patch
-
-# rhbz#2024248 - realmd logs are duplicated
-Patch39:	0001-syslog-avoid-duplicate-log-messages.patch
-
-# rhbz#2028528 - realm join needs to updated to use the command line options of
-#                Samba's net command
-Patch40:	0001-samba-use-new-Samba-4.15-command-line-options.patch
-
-# rhbz#2037864 - realmd operations hang if a DC is unreachable
-Patch41:	0001-ldap-add-socket-timeout.patch
-
-BuildRequires:	gcc
-BuildRequires:	automake
-BuildRequires:	autoconf
-BuildRequires:	intltool pkgconfig
-BuildRequires:	gettext-devel
-BuildRequires:	glib2-devel >= 2.32.0
-BuildRequires:	openldap-devel
-BuildRequires:	polkit-devel
-BuildRequires:	krb5-devel
-BuildRequires:	systemd-devel
-BuildRequires:	libxslt
-BuildRequires:	xmlto
-BuildRequires:	samba-common-tools
-BuildRequires:	%{_bindir}/python3
-
-Requires:	authselect
-Requires:	polkit
+Requires: authselect
+Requires: polkit
+Conflicts: realmd-devel-docs < %{version}-%{release}
 # This build will use Samba's new command line options so it cannot be used
 # with older versions of Samba.
-Conflicts:	samba-common-tools < 4.15
+Conflicts:     samba-common-tools < 4.15
 
 %description
 realmd is a DBus system service which manages discovery and enrollment in realms
@@ -104,7 +40,8 @@ and domains like Active Directory or IPA. The control center uses realmd as the
 back end to 'join' a domain simply and automatically configure things correctly.
 
 %package devel-docs
-Summary:	Developer documentation files for %{name}
+Summary: Developer documentation files for %{name}
+Conflicts: realmd < %{version}-%{release}
 
 %description devel-docs
 The %{name}-devel package contains developer documentation for developing
@@ -123,7 +60,6 @@ autoreconf -fi
     --with-vendor-error-message='Please check\n    https://red.ht/support_rhel_ad \nto get help for common issues.' \
 %endif
     %{nil}
-
 
 make %{?_smp_mflags}
 
@@ -146,10 +82,10 @@ make install DESTDIR=%{buildroot}
 
 %files -f realmd.lang
 %doc AUTHORS COPYING NEWS README
-%{_sysconfdir}/dbus-1/system.d/org.freedesktop.realmd.conf
+%config(noreplace) %{_sysconfdir}/dbus-1/system.d/org.freedesktop.realmd.conf
 %{_sbindir}/realm
 %dir %{_prefix}/lib/realmd
-%{_prefix}/lib/realmd/realmd
+%{_libexecdir}/realmd
 %{_prefix}/lib/realmd/realmd-defaults.conf
 %{_prefix}/lib/realmd/realmd-distro.conf
 %{_unitdir}/realmd.service
@@ -164,6 +100,10 @@ make install DESTDIR=%{buildroot}
 %doc ChangeLog
 
 %changelog
+* Fri Oct 21 2022 Sumit Bose <sbose@redhat.com> - 0.17.1-1
+- Update to upstream release 0.17.1
+  Resolves: rhbz#2133841
+
 * Mon Jan 10 2022 Sumit Bose <sbose@redhat.com> - 0.16.3-25
 - add LDAP socket timeout
  Resolves: rhbz#2037864
