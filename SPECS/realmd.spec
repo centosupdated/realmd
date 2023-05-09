@@ -1,28 +1,15 @@
 Name:    realmd
-Version: 0.17.0
-Release: 9%{?dist}
+Version: 0.17.1
+Release: 1%{?dist}
 Summary: Kerberos realm enrollment service
 License: LGPLv2+
 URL:     https://gitlab.freedesktop.org/realmd/realmd
-Source0: https://gitlab.freedesktop.org/sbose/realmd/uploads/b13a87292762bdad3ecbfe65bbb57211/realmd-%{version}.tar.gz
+Source0: https://gitlab.freedesktop.org/realmd/realmd/uploads/204d05bd487908ece2ce2705a01d2b26/realmd-%{version}.tar.gz
 
-Patch1: 0001-switch-to-authselect.patch
-Patch2: 0001-build-add-with-vendor-error-message-configure-option.patch
-Patch3: 0002-configure-update-some-macros-for-autoconf-2.71.patch
-Patch4: 0001-doc-add-computer-name-to-realm-man-page.patch
-
-# rhbz#1978255 - regression in realmd/Sanity/realmd-service-sanity
-Patch5: ipa-packages.patch
-
-# rhbz#2038260 - realmd operations hang if a DC is unreachable
-Patch6: 0001-ldap-add-socket-timeout.patch
-
-# rhbz#2038268 - realmd logs are duplicated
-Patch7: 0001-syslog-avoid-duplicate-log-messages.patch
-
-# rhbz#2028530 - realm join needs to updated to use the command line options of
-#                Samba's net command
-Patch8: 0001-samba-use-new-Samba-4.15-command-line-options.patch
+### Downstream Patches ###
+# In RHEL the RHEL the FreeIPA packages are call only ipa-* while upstream is
+# using freeipa-*, the following patch applies the needed changes.
+Patch0100: ipa-packages.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -95,7 +82,7 @@ make install DESTDIR=%{buildroot}
 
 %files -f realmd.lang
 %doc AUTHORS COPYING NEWS README
-%{_sysconfdir}/dbus-1/system.d/org.freedesktop.realmd.conf
+%config(noreplace) %{_sysconfdir}/dbus-1/system.d/org.freedesktop.realmd.conf
 %{_sbindir}/realm
 %dir %{_prefix}/lib/realmd
 %{_libexecdir}/realmd
@@ -113,6 +100,10 @@ make install DESTDIR=%{buildroot}
 %doc ChangeLog
 
 %changelog
+* Fri Oct 14 2022 Sumit Bose <sbose@redhat.com> - 0.17.1-1
+- Update to upstream release 0.17.1
+  Resolves: rhbz#2129050, rhbz#2133839
+
 * Tue Jan 11 2022 Sumit Bose <sbose@redhat.com> - 0.17.0-9
 - enforce new Samba command line options
   Resolves: rhbz#2028530
